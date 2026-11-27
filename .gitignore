@@ -1,0 +1,28 @@
+# ---- 内部资料：禁止外传 ----
+NNE安全生产工艺操作规程.pdf
+*.pdf
+
+# ---- 外部引擎与文档（另行获取，不进本仓库）----
+vibe-knowledge-film-main/
+
+# ---- 生成物：成片、中间文件、音频、拼图、工具 ----
+nne_film/renders/
+nne_film/audio/
+nne_film/review/
+nne_film/tools/
+*.mp4
+*.wav
+*.png
+*.jpg
+*.gif
+
+# ---- 日志与临时文件 ----
+*.log
+tmp*.log
+
+# ---- IDE / 系统 ----
+.codebuddy/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
