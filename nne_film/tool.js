@@ -33,26 +33,28 @@ function liquid(fr, o) {
   const lv = clamp(o.level == null ? .5 : o.level), sp = o.split;
   if (lv <= 0.002) return;
   const yBot = V.y1 - 10, ySurf = surfY(lv), x = fr.x;
-  x.save(); x.clip(new Path2D(kettlePath()));
-  if (sp == null) {
-    const g = x.createLinearGradient(0, ySurf, 0, yBot);
-    g.addColorStop(0, rgba(o.top || C.amine, .30)); g.addColorStop(.55, rgba(o.bot || C.brine, .34)); g.addColorStop(1, rgba(o.bot || C.brine, .46));
-    x.fillStyle = g; x.fillRect(V.x0, ySurf, V.x1 - V.x0, yBot - ySurf);
-  } else {
-    const yIf = lerp(yBot, ySurf, clamp(sp));
-    let g = x.createLinearGradient(0, ySurf, 0, yIf);
-    g.addColorStop(0, rgba(o.top || C.gold, .55)); g.addColorStop(1, rgba(o.top || C.gold, .38));
-    x.fillStyle = g; x.fillRect(V.x0, ySurf, V.x1 - V.x0, yIf - ySurf);
-    g = x.createLinearGradient(0, yIf, 0, yBot);
-    g.addColorStop(0, rgba(o.bot || C.brine, .55)); g.addColorStop(1, rgba(o.bot || C.brine, .68));
-    x.fillStyle = g; x.fillRect(V.x0, yIf, V.x1 - V.x0, yBot - yIf);
-  }
-  x.restore();
-  fr.line(V.x0 + 4, ySurf, V.x1 - 4, ySurf, { w: 2.2, color: o.surf || C.steelHi, a: .8, glow: 12 });
-  if (sp != null) {
-    const yIf = lerp(yBot, ySurf, clamp(sp));
-    fr.line(V.x0 + 8, yIf, V.x1 - 8, yIf, { w: 3, color: C.steelHi, a: .95, glow: 20 });
-  }
+  fr.g({ a: o.a == null ? 1 : o.a }, () => {
+    x.save(); x.clip(new Path2D(kettlePath()));
+    if (sp == null) {
+      const g = x.createLinearGradient(0, ySurf, 0, yBot);
+      g.addColorStop(0, rgba(o.top || C.amine, .30)); g.addColorStop(.55, rgba(o.bot || C.brine, .34)); g.addColorStop(1, rgba(o.bot || C.brine, .46));
+      x.fillStyle = g; x.fillRect(V.x0, ySurf, V.x1 - V.x0, yBot - ySurf);
+    } else {
+      const yIf = lerp(yBot, ySurf, clamp(sp));
+      let g = x.createLinearGradient(0, ySurf, 0, yIf);
+      g.addColorStop(0, rgba(o.top || C.gold, .55)); g.addColorStop(1, rgba(o.top || C.gold, .38));
+      x.fillStyle = g; x.fillRect(V.x0, ySurf, V.x1 - V.x0, yIf - ySurf);
+      g = x.createLinearGradient(0, yIf, 0, yBot);
+      g.addColorStop(0, rgba(o.bot || C.brine, .55)); g.addColorStop(1, rgba(o.bot || C.brine, .68));
+      x.fillStyle = g; x.fillRect(V.x0, yIf, V.x1 - V.x0, yBot - yIf);
+    }
+    x.restore();
+    fr.line(V.x0 + 4, ySurf, V.x1 - 4, ySurf, { w: 2.2, color: o.surf || C.steelHi, a: .8, glow: 12 });
+    if (sp != null) {
+      const yIf = lerp(yBot, ySurf, clamp(sp));
+      fr.line(V.x0 + 8, yIf, V.x1 - 8, yIf, { w: 3, color: C.steelHi, a: .95, glow: 20 });
+    }
+  });
 }
 /* 搅拌：竖轴 + 下端两片对称的桨叶，绕轴在画面平面内匀速旋转。
  * 用 rot 直接转（角速度恒定），所以端点走的是匀速圆周，不会忽快忽慢。 */
@@ -90,7 +92,8 @@ function jacket(fr, o) {
     fr.circle(V.x1 + w / 2, lerp(yT, yB, u), 3.2, { fill: col, a: .6 * a * o.flow, add: true });
   }
 }
-/* 釜体本身（含人孔、固体投料口、釜底出料口） */
+/* 釜体本身（含人孔、釜底出料口）。
+ * o.port = true 时才画固体投料口：合成釜按用户要求删掉催化剂投料，中和釜仍要投片碱。 */
 function vessel(fr, o) {
   const a = o.a == null ? 1 : o.a, d = kettlePath();
   fr.g({ a }, () => {
@@ -102,11 +105,13 @@ function vessel(fr, o) {
     fr.line(CX - 132, V.y0 - DOME + 16, CX - 132, V.y0 - DOME + 30, { w: 1.6, color: C.steel, a: .5 });
     fr.line(CX - 36, V.y0 - DOME + 16, CX - 36, V.y0 - DOME + 30, { w: 1.6, color: C.steel, a: .5 });
     fr.text('人孔', CX - 84, V.y0 - DOME + 48, { font: 'serifr', size: 17, track: 3, color: P.label, a: .72 });
-    /* 固体投料口 */
-    fr.rect(CX + 60, V.y0 - DOME - 4, 104, 26, { r: 4, fill: '#0C1319', color: C.steel, w: 1.6, a: .85 });
-    fr.line(CX + 60, V.y0 - DOME + 22, CX + 60, V.y0 - DOME + 36, { w: 1.6, color: C.steel, a: .5 });
-    fr.line(CX + 164, V.y0 - DOME + 22, CX + 164, V.y0 - DOME + 36, { w: 1.6, color: C.steel, a: .5 });
-    fr.text('投料口', CX + 112, V.y0 - DOME + 52, { font: 'serifr', size: 17, track: 3, color: P.label, a: .72 });
+    /* 固体投料口（按章节可选） */
+    if (o.port) {
+      fr.rect(CX + 60, V.y0 - DOME - 4, 104, 26, { r: 4, fill: '#0C1319', color: C.steel, w: 1.6, a: .85 });
+      fr.line(CX + 60, V.y0 - DOME + 22, CX + 60, V.y0 - DOME + 36, { w: 1.6, color: C.steel, a: .5 });
+      fr.line(CX + 164, V.y0 - DOME + 22, CX + 164, V.y0 - DOME + 36, { w: 1.6, color: C.steel, a: .5 });
+      fr.text('投料口', CX + 112, V.y0 - DOME + 52, { font: 'serifr', size: 17, track: 3, color: P.label, a: .72 });
+    }
     /* 釜底出料口 */
     fr.line(CX, V.y1, CX, V.y1 + 26, { w: 7, color: C.steel, a: .5, cap: 'butt' });
   });
@@ -282,7 +287,7 @@ function cap(fr, s, x, y, o) {
   if (!s || a <= 0) return;
   fr.text(s, x, y, { font: (o && o.font) || 'serifr', size: (o && o.size) || 20, track: 3, color: (o && o.color) || P.label, a: a * .95, align: (o && o.align) || 'c' });
 }
-/* 液位条：v 0..1（只有刻度线没有数字），给 06 联锁章用 */
+/* 液位条：v 0..1（只有刻度线没有数字），备用零件（本版未上屏） */
 function levelBar(fr, x, y0, y1, v, o) {
   const a = o && o.a != null ? o.a : 1, val = clamp(v), col = (o && o.col) || C.gold;
   fr.g({ a }, () => {
@@ -344,5 +349,16 @@ function pipeTravel(fr, a, dir) {
   });
 }
 
-G.KIT = { V, CX, DOME, INST, C, kettlePath, surfY, liquid, stirrer, jacket, vessel, valve, tank, pump, heater, gauge, tempBar, dcs, relief, guards, drum, mol, cap, lerpC, levelBar, steamValve, decanter, pipeTravel };
+/* 微观分子零件（07 回环微观用）：一个带高光的球 + 一根键 */
+function microAtom(fr, x, y, r, col, a) {
+  if (a <= .004) return;
+  fr.glow(x, y, r * 3.2, col, .2 * a);
+  fr.circle(x, y, r, { fill: col, fa: .62 * a });
+  fr.ellipse(x - r * .3, y - r * .32, r * .38, r * .3, { fill: '#FFFFFF', fa: .42 * a });
+}
+function microBond(fr, x1, y1, x2, y2, w, a) {
+  fr.line(x1, y1, x2, y2, { w: w || 9, color: '#9FB2C0', a: .4 * a, cap: 'round' });
+}
+
+G.KIT = { V, CX, DOME, INST, C, kettlePath, surfY, liquid, stirrer, jacket, vessel, valve, tank, pump, heater, gauge, tempBar, dcs, relief, guards, drum, mol, cap, lerpC, levelBar, steamValve, decanter, pipeTravel, microAtom, microBond };
 })(window);
